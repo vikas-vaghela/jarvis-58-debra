@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS 58 | Debra AI</title>
+<style>
+:root{color-scheme:dark;--bg:#050b16;--panel:#0b1729;--panel2:#0e2038;--line:#183d5b;--cyan:#35d5ff;--blue:#168dff;--text:#eaf7ff;--muted:#8ca9c1;--green:#43e6a2;--red:#ff6477}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 15%,#10365a 0,transparent 38%),radial-gradient(ellipse at 85% 85%,#092a49 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid #17405e;background:#06101deF;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-size:21px;font-weight:800;letter-spacing:3px;color:#eafaff;text-shadow:0 0 18px #27bfff66}.brand span{color:var(--cyan)}
+.top-right{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:12px}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);margin-right:7px}
+.shell{max-width:1440px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(280px, .88fr) minmax(420px,1.12fr);gap:22px;min-height:calc(100vh - 70px)}
+.left-panel,.right-panel{border:1px solid #17415f;background:linear-gradient(145deg,#0b1b30ee,#071321f2);border-radius:22px;box-shadow:0 18px 70px #0007,inset 0 1px #ffffff0b;overflow:hidden}
+.left-panel{display:flex;flex-direction:column;min-height:720px;position:relative}
+.panel-label{padding:19px 22px 0;color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2.5px}
+.avatar-stage{flex:1;min-height:440px;display:flex;align-items:center;justify-content:center;padding:18px;position:relative;overflow:hidden}
+.avatar-stage:before,.avatar-stage:after{content:"";position:absolute;border:1px solid #29caff40;border-radius:50%;width:390px;height:390px;box-shadow:0 0 45px #16a9ff12,inset 0 0 45px #16a9ff12;animation:rotate 28s linear infinite}
+.avatar-stage:after{width:330px;height:330px;border-style:dashed;animation-direction:reverse;animation-duration:38s}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.avatar-wrap{width:min(88%,430px);aspect-ratio:4/5;position:relative;z-index:1;border-radius:48% 48% 25px 25px;overflow:hidden;border:1px solid #38d7ff88;box-shadow:0 0 45px #1aaeff38,0 0 100px #128bff20;background:#08182a}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.avatar-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#04101dcc 100%)}
+.speaking .avatar-wrap{box-shadow:0 0 0 3px #35d5ff55,0 0 65px #1aaeff88,0 0 120px #128bff44}
+.speaking .avatar-stage:before{border-color:#37ddffb0;box-shadow:0 0 65px #16baff55,inset 0 0 65px #16baff44}
+.identity{position:absolute;z-index:2;bottom:28px;left:28px;right:28px;display:flex;align-items:end;justify-content:space-between}
+.identity h1{font-size:30px;margin:0 0 5px;letter-spacing:.5px}.identity p{margin:0;color:#a9c7df;font-size:13px}
+.pill{border:1px solid #1b799d;color:#77e4ff;border-radius:99px;padding:7px 11px;font-size:10px;letter-spacing:1px;background:#09233a}
+.voice-state{display:flex;align-items:center;gap:10px;padding:15px 22px;border-top:1px solid #17415f;color:var(--muted);font-size:12px}
+.equalizer{height:24px;display:flex;align-items:center;gap:3px}.equalizer i{width:3px;height:7px;background:var(--cyan);border-radius:4px;opacity:.65}
+.speaking .equalizer i{animation:wave .55s ease-in-out infinite alternate}.equalizer i:nth-child(2n){animation-delay:.15s}.equalizer i:nth-child(3n){animation-delay:.3s}
+@keyframes wave{to{height:22px;opacity:1}}
+.right-panel{display:flex;flex-direction:column;min-height:720px}
+.chat-head{padding:21px 23px;border-bottom:1px solid #17415f;display:flex;justify-content:space-between;align-items:center}
+.chat-head h2{margin:0;font-size:16px;letter-spacing:1px}.chat-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.chat-area{padding:22px;flex:1;overflow:auto;max-height:calc(100vh - 300px);min-height:360px;display:flex;flex-direction:column;gap:15px}
+.welcome-card{padding:15px 17px;border:1px solid #17415f;border-radius:15px;background:#0c2035;color:#c8e7fa;font-size:14px;line-height:1.6}
+.message{max-width:88%;padding:13px 16px;border:1px solid #1b4867;border-radius:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.message.user{align-self:flex-end;background:linear-gradient(135deg,#0b4263,#0d2c49);border-color:#167eaa;border-bottom-right-radius:5px}
+.message.assistant{align-self:flex-start;background:#0b1d31;border-bottom-left-radius:5px}
+.sender{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--cyan);margin-bottom:6px}
+.thinking{color:var(--muted);font-size:13px;padding:8px 12px}
+.controls{padding:15px 18px;border-top:1px solid #17415f;background:#071525}
+.voicebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.voice-actions{display:flex;gap:8px;flex-wrap:wrap}
+.small-btn{border:1px solid #23516d;border-radius:10px;padding:8px 12px;color:#bfeeff;background:#0b2035;font-size:11px;font-weight:700;letter-spacing:.6px}
+.small-btn.active{border-color:#1d9e7b;color:#70f2c0;background:#092b2b}
+.small-btn.stop{border-color:#773447;color:#ff9eaa}
+#voiceSelect{max-width:190px;min-width:145px;outline:none}
+#voiceStatus{font-size:11px;color:var(--muted)}
+.composer{display:flex;gap:10px;align-items:stretch}
+textarea{flex:1;min-width:0;resize:none;min-height:52px;max-height:140px;border:1px solid #24506d;border-radius:13px;padding:15px;background:#06111f;color:white;outline:none;font-size:14px}
+textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #35d5ff18}
+.send{border:0;border-radius:13px;padding:0 21px;background:linear-gradient(135deg,#48e0ff,#168dff);color:#031323;font-weight:900;letter-spacing:1px;box-shadow:0 5px 22px #149fff35}
+.send:disabled{opacity:.5;cursor:wait}
+.login{max-width:390px;margin:12vh auto;padding:28px;background:#0b1b30;border:1px solid #1b4b6d;border-radius:20px;box-shadow:0 20px 70px #0008}
+.login h2{margin:0 0 8px}.login p{color:var(--muted);font-size:13px;line-height:1.5}.login input{width:100%;padding:14px;margin:12px 0 15px;background:#06111f;border:1px solid #24506d;color:white;border-radius:10px;font-size:16px}
+.login button{width:100%;height:46px;border:0;border-radius:11px;background:linear-gradient(135deg,#48e0ff,#168dff);font-weight:900;color:#031323}
+.error{color:#ff9aa5;font-size:13px}.hidden{display:none!important}
+.footer-note{text-align:center;color:#58758d;font-size:10px;padding:0 10px 12px}
+@media(max-width:900px){.shell{grid-template-columns:1fr;padding:14px}.left-panel{min-height:560px}.right-panel{min-height:600px}.avatar-stage{min-height:420px}.chat-area{max-height:none}}
+@media(max-width:560px){.topbar{height:58px;padding:0 14px}.brand{font-size:17px}.top-right{gap:8px;font-size:10px}.shell{padding:10px;gap:12px}.left-panel{min-height:490px}.avatar-stage{min-height:370px}.avatar-wrap{width:min(82%,330px)}.avatar-stage:before{width:300px;height:300px}.avatar-stage:after{width:250px;height:250px}.identity{left:18px;right:18px;bottom:20px}.identity h1{font-size:25px}.right-panel{min-height:560px}.chat-area{padding:14px;min-height:320px}.message{max-width:95%}.controls{padding:12px}.send{padding:0 15px}.voicebar{align-items:flex-start}}
+
+/* Inline media results inside Debra conversation */
+.media-message{max-width:92%;align-self:flex-start;background:#0b1d31;border:1px solid #1b4867;border-radius:16px;padding:13px 16px;line-height:1.55;overflow-wrap:anywhere}
+.media-message .sender{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--cyan);margin-bottom:7px}
+.media-message img{display:block;width:min(100%,520px);max-height:520px;object-fit:contain;border-radius:12px;margin-top:10px;background:#06111f}
+.media-message a{display:inline-block;color:#8bdfff;text-decoration:underline;margin:7px 12px 0 0;overflow-wrap:anywhere}
+.composer-wrap{position:relative}.composer{align-items:center}
+.plus-btn{width:48px;height:48px;flex:0 0 48px;border:1px solid #24506d;border-radius:50%;background:#0b2035;color:#bfeeff;font-size:26px;line-height:1}
+.plus-menu{position:absolute;left:0;bottom:62px;width:min(260px,85vw);padding:8px;border:1px solid #24516d;border-radius:16px;background:#0b1b30;box-shadow:0 15px 45px #000a;z-index:8}
+.plus-menu button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;color:#eaf7ff;font-size:13px}
+.plus-menu button:hover{background:#12304b}.menu-icon{width:25px;text-align:center;font-size:18px;color:var(--cyan)}
+@media(max-width:560px){.plus-btn{width:44px;height:44px;flex-basis:44px}.composer{gap:7px}.media-message{max-width:98%}}
+
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">JARVIS <span>58</span></div>
+  <div class="top-right"><span><i class="live-dot"></i><b id="status">SYSTEM LOCKED</b></span><span>DEBRA AI CORE</span></div>
+</header>
+
+<section id="loginScreen" class="login">
+  <h2>JARVIS 58 ACCESS</h2>
+  <p>Secure access to your personal AI assistant.</p>
+  <input id="password" type="password" placeholder="Enter JARVIS password" autocomplete="current-password">
+  <button id="loginButton" onclick="login()">INITIALIZE SYSTEM</button>
+  <p id="loginError" class="error"></p>
+</section>
+
+<div id="app" class="shell hidden">
+  <section class="left-panel" id="avatarPanel">
+    <div class="panel-label">HOLOGRAPHIC AI COMPANION / 01</div>
+    <div class="avatar-stage">
+      <div class="avatar-wrap"><img src="/static/debra-avatar.png" alt="Debra AI avatar"></div>
+      <div class="identity"><div><h1>DEBRA</h1><p>Your personal AI companion</p></div><span class="pill" id="avatarState">STANDBY</span></div>
+    </div>
+    <div class="voice-state"><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="avatarCaption">Voice interface ready</span></div>
+  </section>
+
+  <section class="right-panel">
+    <div class="chat-head"><div><h2>JARVIS CONVERSATION</h2><p>Encrypted personal session · Debra AI</p></div><span class="pill">● LIVE SESSION</span></div>
+    <div id="chat" class="chat-area"><div class="welcome-card"><b style="color:var(--cyan)">JARVIS 58 ONLINE</b><br>Systems initialized. Debra is ready to assist you.</div></div>
+    <div class="controls">
+      <div class="voicebar">
+        <span id="voiceStatus">Automatic voice enabled</span>
+        <div class="voice-actions">
+          <button class="small-btn active" id="voiceButton" onclick="toggleVoice()">VOICE ON</button>
+          <button class="small-btn" onclick="testVoice()">TEST VOICE</button>
+          <select id="voiceSelect" class="small-btn" aria-label="Choose Debra voice" title="Choose Debra voice" onchange="selectVoice(this.value)"><option value="">Auto female voice</option></select>
+          <button class="small-btn stop" onclick="stopSpeaking()">STOP</button>
+        </div>
+      </div>
+
+      <div class="composer-wrap" id="composerWrap">
+        <div id="plusMenu" class="plus-menu hidden" role="menu">
+          <button onclick="chooseMedia('create')"><span class="menu-icon">✦</span><span>Generate photo</span></button>
+          <button onclick="chooseMedia('images')"><span class="menu-icon">▧</span><span>Search photos</span></button>
+          <button onclick="chooseMedia('videos')"><span class="menu-icon">▶</span><span>Search videos</span></button>
+          <button onclick="startVoiceInput()"><span class="menu-icon">🎙</span><span>Voice input</span></button>
+          <button onclick="toggleVoice();closePlusMenu()"><span class="menu-icon">♫</span><span>Toggle voice replies</span></button>
+        </div>
+        <div class="composer">
+          <button class="plus-btn" id="plusButton" aria-label="Open tools" onclick="togglePlusMenu()">＋</button>
+          <textarea id="message" rows="1" placeholder="Message Debra..." aria-label="Message Debra"></textarea>
+          <button class="send" id="sendButton" onclick="sendMessage()">SEND ➤</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note">JARVIS 58 · PERSONAL AI INTERFACE</div>
+  </section>
+</div>
+
+<script>
+let token = sessionStorage.getItem("jarvis_token") || "";
+let history = [];
+let voiceEnabled = localStorage.getItem("debra_voice") !== "off";
+let voiceUnlocked = false;
+let speechTimer = null;
+
+const loginScreen=document.getElementById("loginScreen");
+const app=document.getElementById("app");
+const statusEl=document.getElementById("status");
+const chat=document.getElementById("chat");
+const messageInput=document.getElementById("message");
+const voiceButton=document.getElementById("voiceButton");
+const voiceStatus=document.getElementById("voiceStatus");
+const avatarPanel=document.getElementById("avatarPanel");
+const avatarState=document.getElementById("avatarState");
+const avatarCaption=document.getElementById("avatarCaption");
+const voiceSelect=document.getElementById("voiceSelect");
+let selectedVoiceName=localStorage.getItem("debra_voice_name")||"";
+
+function updateVoiceButton(){
+  voiceButton.textContent=voiceEnabled?"VOICE ON":"VOICE OFF";
+  voiceButton.classList.toggle("active",voiceEnabled);
+  voiceStatus.textContent=voiceEnabled?"Automatic voice enabled":"Voice muted";
+}
+function toggleVoice(){
+  voiceEnabled=!voiceEnabled;
+  localStorage.setItem("debra_voice",voiceEnabled?"on":"off");
+  if(!voiceEnabled) stopSpeaking();
+  updateVoiceButton();
+}
+function setSpeaking(active){
+  avatarPanel.classList.toggle("speaking",active);
+  avatarState.textContent=active?"SPEAKING":"STANDBY";
+  avatarCaption.textContent=active?"Debra is speaking...":"Voice interface ready";
+}
+function stopSpeaking(){
+  if("speechSynthesis" in window){clearTimeout(speechTimer);window.speechSynthesis.cancel();}
+  setSpeaking(false);
+}
+function unlockVoiceFromClick(){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    const unlock=new SpeechSynthesisUtterance(" ");
+    unlock.volume=0;
+    window.speechSynthesis.speak(unlock);
+    voiceUnlocked=true;
+  }catch(e){}
+}
+function femaleVoiceScore(v){
+  const n=(v.name||"").toLowerCase();
+  if(/zira|heera|priya|samantha|jenny|aria|sonia|swara|neerja|kavya|eva|ava|susan|hazel|libby|natasha|female/i.test(n)) return 3;
+  if(/microsoft.*(heera|zira|jenny|aria|sonia|swara)|google.*(female|hindi)/i.test(n)) return 4;
+  return 0;
+}
+function populateVoiceSelect(){
+  if(!("speechSynthesis" in window)||!voiceSelect) return;
+  const voices=window.speechSynthesis.getVoices();
+  voiceSelect.innerHTML='<option value="">Auto female voice</option>';
+  voices.forEach(v=>{
+    const opt=document.createElement("option");
+    opt.value=v.name; opt.textContent=v.name+" ("+v.lang+")";
+    voiceSelect.appendChild(opt);
+  });
+  voiceSelect.value=voices.some(v=>v.name===selectedVoiceName)?selectedVoiceName:"";
+}
+function selectVoice(name){
+  selectedVoiceName=name||"";
+  localStorage.setItem("debra_voice_name",selectedVoiceName);
+  voiceStatus.textContent=selectedVoiceName?"Selected: "+selectedVoiceName:"Automatic female voice selection";
+}
+function getBestVoice(text){
+  const voices=window.speechSynthesis.getVoices();
+  if(!voices.length) return null;
+  if(selectedVoiceName){
+    const chosen=voices.find(v=>v.name===selectedVoiceName);
+    if(chosen) return chosen;
+  }
+  const hasHindi=/[\u0900-\u097F]/.test(text) || /\b(kaise|ho|hai|haan|nahi|kya|mera|meri|tum|aap|bhai|baby|achha)\b/i.test(text);
+  const languages=hasHindi?["hi-IN","hi"]:["en-IN","en-US","en-GB","en"];
+  const female=voices.filter(v=>femaleVoiceScore(v)>0);
+  for(const lang of languages){
+    const match=female.find(v=>v.lang.toLowerCase()===lang.toLowerCase());
+    if(match) return match;
+  }
+  if(female.length) return female.sort((a,b)=>femaleVoiceScore(b)-femaleVoiceScore(a))[0];
+  for(const lang of languages){
+    const match=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase());
+    if(match) return match;
+  }
+  return voices.find(v=>v.lang.toLowerCase().startsWith(hasHindi?"hi":"en"))||voices[0];
+}
+function speakReply(text){
+  if(!voiceEnabled || !("speechSynthesis" in window) || !text) return;
+  clearTimeout(speechTimer);
+  window.speechSynthesis.cancel();
+  const clean=String(text).replace(/https?:\/\/\S+/g,"link").trim();
+  const start=()=>{
+    if(!voiceEnabled) return;
+    const utterance=new SpeechSynthesisUtterance(clean);
+    const voice=getBestVoice(clean);
+    if(voice) utterance.voice=voice;
+    utterance.lang=voice?voice.lang:(/[\u0900-\u097F]/.test(clean)?"hi-IN":"en-IN");
+    utterance.rate=0.94;
+    utterance.pitch=1.08;
+    utterance.volume=1;
+    utterance.onstart=()=>setSpeaking(true);
+    utterance.onend=()=>setSpeaking(false);
+    utterance.onerror=()=>setSpeaking(false);
+    try{window.speechSynthesis.speak(utterance);}catch(e){setSpeaking(false);}
+  };
+  if(window.speechSynthesis.getVoices().length){speechTimer=setTimeout(start,180);}
+  else{
+    window.speechSynthesis.onvoiceschanged=()=>{window.speechSynthesis.onvoiceschanged=null;speechTimer=setTimeout(start,180);};
+    speechTimer=setTimeout(start,900);
+  }
+}
+function testVoice(){
+  if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+    alert("Is browser mein text-to-speech supported nahi hai. Microsoft Edge ya Chrome use karo.");
+    return;
+  }
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  clearTimeout(speechTimer);
+  const say=()=>{
+    const msg=new SpeechSynthesisUtterance("Hello! Main Debra hoon. JARVIS 58 voice system ready hai.");
+    const voices=synth.getVoices();
+    const voice=getBestVoice(msg.text);
+    if(voice) msg.voice=voice;
+    msg.lang=voice ? voice.lang : "en-IN";
+    msg.rate=0.92; msg.pitch=1.12; msg.volume=1;
+    msg.onstart=()=>setSpeaking(true);
+    msg.onend=()=>setSpeaking(false);
+    msg.onerror=(event)=>{setSpeaking(false);alert("Voice playback error: "+event.error+". Windows sound output aur browser tab mute check karo.");};
+    synth.speak(msg);
+    // Some Chromium builds need resume() after cancel() before speaking.
+    synth.resume();
+  };
+  if(synth.getVoices().length){say();}
+  else{
+    synth.onvoiceschanged=()=>{synth.onvoiceschanged=null;say();};
+    speechTimer=setTimeout(say,1000);
+  }
+}
+function showApp(){
+  loginScreen.classList.add("hidden");
+  app.classList.remove("hidden");
+  statusEl.textContent="SYSTEM ONLINE";
+  updateVoiceButton();
+  if("speechSynthesis" in window){window.speechSynthesis.getVoices();populateVoiceSelect();}
+}
+async function login(){
+  const password=document.getElementById("password").value;
+  const error=document.getElementById("loginError");
+  const button=document.getElementById("loginButton");
+  error.textContent="";button.disabled=true;button.textContent="CONNECTING...";
+  try{
+    const res=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.detail||"Login failed");
+    token=data.token;sessionStorage.setItem("jarvis_token",token);showApp();
+  }catch(e){error.textContent=e.message;}
+  finally{button.disabled=false;button.textContent="INITIALIZE SYSTEM";}
+}
+function addMessage(role,text){
+  const item=document.createElement("div");item.className="message "+role;
+  const sender=document.createElement("div");sender.className="sender";sender.textContent=role==="user"?"YOU":"DEBRA";
+  const content=document.createElement("div");content.textContent=text;
+  item.append(sender,content);chat.appendChild(item);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function togglePlusMenu(){document.getElementById("plusMenu").classList.toggle("hidden");}
+function closePlusMenu(){document.getElementById("plusMenu").classList.add("hidden");}
+
+function chooseMedia(mode){
+  closePlusMenu();
+  const labels={
+    create:"Describe a realistic adult fashion portrait to generate...",
+    images:"What kind of photos should I search for?",
+    videos:"What kind of videos should I search for?"
+  };
+  messageInput.value="";
+  messageInput.placeholder=labels[mode]||"Message Debra...";
+  messageInput.dataset.mediaMode=mode;
+  messageInput.focus();
+  document.getElementById("sendButton").textContent=
+    mode==="create"?"CREATE ✦":mode==="images"?"SEARCH PHOTOS":"SEARCH VIDEOS";
+}
+
+function resetComposerMode(){
+  messageInput.dataset.mediaMode="";
+  messageInput.placeholder="Message Debra...";
+  document.getElementById("sendButton").textContent="SEND ➤";
+}
+
+function startVoiceInput(){
+  closePlusMenu();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){addMessage("assistant","Voice input is not supported in this browser. Try Microsoft Edge or Chrome.");return;}
+  const recognition=new SR();
+  recognition.lang="hi-IN";
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  avatarCaption.textContent="Listening...";
+  recognition.onresult=e=>{messageInput.value=e.results[0][0].transcript;messageInput.focus();};
+  recognition.onerror=e=>{avatarCaption.textContent="Voice input: "+e.error;};
+  recognition.onend=()=>{if(avatarCaption.textContent==="Listening...")avatarCaption.textContent="Voice interface ready";};
+  try{recognition.start();}catch(e){addMessage("assistant","Voice input could not start. Please try again.");}
+}
+
+function addMediaMessage(explanation, imageUrl="", links=[]){
+  const item=document.createElement("div");
+  item.className="media-message";
+  const sender=document.createElement("div");
+  sender.className="sender";
+  sender.textContent="DEBRA";
+  const content=document.createElement("div");
+  content.textContent=explanation;
+  item.append(sender,content);
+
+  if(imageUrl){
+    try{
+      const parsed=new URL(imageUrl,location.origin);
+      if(!["https:","http:"].includes(parsed.protocol)) throw new Error("Invalid image URL");
+      const img=document.createElement("img");
+      img.src=parsed.href;
+      img.alt="Generated adult fashion portrait";
+      img.loading="lazy";
+      img.onerror=()=>{const note=document.createElement("p");note.textContent="Image preview load nahi hua. Neeche full image link try karo.";item.appendChild(note);};
+      item.appendChild(img);
+      const full=document.createElement("a");
+      full.href=parsed.href;full.target="_blank";full.rel="noopener noreferrer";
+      full.textContent="Open full-size photo ↗";
+      item.appendChild(full);
+    }catch(e){
+      const err=document.createElement("p");err.textContent="Image URL valid nahi hai.";item.appendChild(err);
+    }
+  }
+
+  links.forEach(link=>{
+    const a=document.createElement("a");
+    a.href=link.url;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent=link.label+" ↗";
+    item.appendChild(a);
+  });
+
+  chat.appendChild(item);
+  chat.scrollTop=chat.scrollHeight;
+  speakReply(explanation);
+}
+
+async function runMedia(mode,query){
+  if(mode==="images"||mode==="videos"){
+    const video=mode==="videos";
+    const google="https://www.google.com/search?"+(video?"tbm=vid":"tbm=isch")+"&q="+encodeURIComponent(query);
+    const bing=(video?"https://www.bing.com/videos/search?q=":"https://www.bing.com/images/search?q=")+encodeURIComponent(query);
+    const explanation=video
+      ?"Maine tumhari video search ke liye Google Videos aur Bing Videos ke live browser search links taiyar kiye hain. Kisi link par click karo; wahan se available videos aur unke sources dekh sakte ho."
+      :"Maine tumhari photo search ke liye Google Images aur Bing Images ke live browser search links taiyar kiye hain. Link kholkar images aur unke original sources dekh sakte ho.";
+    addMediaMessage(explanation,"",[
+      {label:video?"Google Videos":"Google Images",url:google},
+      {label:video?"Bing Videos":"Bing Images",url:bing}
+    ]);
+    return;
+  }
+
+  if(mode==="create"){
+    addMessage("assistant","Main tumhare liye ek realistic, glamorous adult fashion portrait bana rahi hoon. Thoda wait karo...");
+    try{
+      const res=await fetch("/api/media/image",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+        body:JSON.stringify({
+          prompt:"Photorealistic editorial fashion portrait of a clearly adult woman, age 25 or older. Mature elegant appearance, glamorous high-fashion styling, tasteful non-explicit outfit, natural realistic skin texture, cinematic professional photography, detailed face, beautiful studio lighting. "+query
+        })
+      });
+      const data=await res.json();
+      if(!res.ok)throw new Error(data.detail||"Photo generation failed");
+      if(!data.url)throw new Error("Image service returned no image URL.");
+      addMediaMessage("Tumhari photo ready hai! Ye ek realistic adult fashion-style portrait hai. Agar preview pasand aaye toh full-size link bhi khol sakte ho. ❤️",data.url);
+    }catch(e){
+      addMediaMessage("Sorry, photo generate nahi ho payi: "+e.message+". Service dobara try kar sakte ho.");
+    }
+  }
+}
+
+async function sendMessage(){
+  const message=messageInput.value.trim();
+  if(!message||!token)return;
+  const mediaMode=messageInput.dataset.mediaMode;
+  if(mediaMode){
+    resetComposerMode();
+    messageInput.value="";
+    addMessage("user",message);
+    const button=document.getElementById("sendButton");
+    button.disabled=true;
+    try{await runMedia(mediaMode,message);}
+    finally{button.disabled=false;button.textContent="SEND ➤";messageInput.focus();}
+    return;
+  }
+  // This click also primes the browser speech engine before the async API call.
+  unlockVoiceFromClick();
+  messageInput.value="";addMessage("user",message);
+  const button=document.getElementById("sendButton");button.disabled=true;button.textContent="...";
+  const waiting=document.createElement("div");waiting.className="thinking";waiting.textContent="DEBRA IS THINKING...";chat.appendChild(waiting);
+  try{
+    const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({message,history})});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.detail||"Request failed");
+    waiting.remove();
+    addMessage("assistant",data.reply);
+    speakReply(data.reply);
+    history.push({role:"user",content:message},{role:"assistant",content:data.reply});
+    history=history.slice(-16);
+  }catch(e){
+    waiting.remove();addMessage("assistant","Error: "+e.message);
+    if(e.message.toLowerCase().includes("login")){
+      sessionStorage.removeItem("jarvis_token");token="";location.reload();
+    }
+  }finally{button.disabled=false;button.textContent="SEND ➤";messageInput.focus();}
+}
+messageInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+if("speechSynthesis" in window){window.speechSynthesis.getVoices();populateVoiceSelect();window.speechSynthesis.onvoiceschanged=()=>populateVoiceSelect();}
+if(token)showApp();
+document.addEventListener("click",e=>{if(!e.target.closest("#composerWrap"))closePlusMenu();});
+</script>
+</body>
+</html>
